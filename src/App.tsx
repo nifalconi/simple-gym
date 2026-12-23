@@ -79,7 +79,7 @@ export default function App({ appConfig }: AppProps) {
       onDelete={() => { setState(s => store.deleteRoutine(s, editing.id, Date.now())); home(); }} />
   );
   if (view.name === "history") return (
-    <History sessions={state.sessions} onBack={home} onDelete={id => setState(s => store.deleteSession(s, id))} />
+    <History sessions={state.sessions} cardio={state.cardio} onBack={home} onDelete={id => setState(s => store.deleteSession(s, id))} />
   );
   if (view.name === "settings") return (
     <Settings prefs={prefs} update={(k, v) => setPrefs(p => ({ ...p, [k]: v }))}
@@ -88,6 +88,8 @@ export default function App({ appConfig }: AppProps) {
   );
   return (
     <Home state={state} sync={status}
+      onCardio={c => setState(s => store.addCardio(s, c))}
+      onUndoCardio={id => setState(s => store.deleteCardio(s, id))}
       onStart={r => { setState(s => store.startSession(s, r, Date.now())); setView({ name: "workout" }); }}
       onResume={() => setView({ name: "workout" })}
       onEdit={id => setView({ name: "editor", id })}

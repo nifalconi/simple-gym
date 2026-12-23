@@ -589,4 +589,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { min-height: 44px; padding: 0 18px; border: none; border-radius: 99px; background: var(--accent-deep); color: white; font-size: 14px; cursor: pointer; }
 .pill:disabled { background: var(--border-strong); cursor: not-allowed; }
+.cardio .select { flex: 1; max-width: none; color: var(--ink); }
+.cardio .ask { margin: 12px 0 8px; }
+.cardio .btns { margin-top: 8px; }
+.pill.quiet { background: var(--surface-2); color: var(--ink); }
+.cardio-line { display: flex; justify-content: space-between; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

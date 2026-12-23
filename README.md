@@ -2,7 +2,8 @@
 
 Rutinas de gimnasio en el teléfono: te dice qué toca hoy, cuánto levantaste la última vez y cuánto descansar. PWA, sin cuenta y sin internet.
 
-- **Hoy:** cada día puede tener una rutina fija, descanso o «la que toque» (la que llevás más tiempo sin hacer).
+- **Cardio diario:** la meta sube 1 minuto por día (hasta 45) y baja 20 % si terminaste agotado o pasó una semana.
+- **Pesas:** cada día puede tener una rutina fija, nada o «la que toque» (la que llevás más tiempo sin hacer).
 - **Pesos:** si completaste todas las series, sube; si no, repite. Tras 14 días sin hacer un ejercicio baja 10 %, y tras 28, 20 %.
 - **Descanso:** cronómetro después de cada serie. El aviso suena con la app abierta.
 - **Datos:** en `localStorage`. Opcional: sincroniza `gym.json` con un repo privado de GitHub.

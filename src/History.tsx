@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Icon } from "./icons.tsx";
-import { ago, fmtKg, volume, type Session } from "./store.ts";
+import { ago, fmtKg, volume, type Cardio, type Session } from "./store.ts";
 
 interface HistoryProps {
   sessions: Session[];
+  cardio: Cardio[];
   onBack: () => void;
   onDelete: (id: string) => void;
 }
 
-export default function History({ sessions, onBack, onDelete }: HistoryProps) {
+export default function History({ sessions, cardio, onBack, onDelete }: HistoryProps) {
   const [open, setOpen] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
   const now = Date.now();
@@ -16,7 +17,18 @@ export default function History({ sessions, onBack, onDelete }: HistoryProps) {
     <div className="app">
       <div className="back-row"><button className="text-btn" onClick={onBack}><Icon.Back /> Inicio</button></div>
       <h1 className="screen-title">Historial</h1>
-      {!sessions.length && <div className="empty">Acá van a aparecer tus entrenamientos.</div>}
+      {!sessions.length && !cardio.length && <div className="empty">Acá van a aparecer tus entrenamientos.</div>}
+      {cardio.length > 0 && (
+        <section className="ex-card">
+          <h2>Cardio</h2>
+          {cardio.slice(0, 14).map(c => (
+            <p key={c.id} className="hist-line cardio-line">
+              <span>{new Date(c.at).toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" })} · {c.kind}</span>
+              <span className="count">{c.min} min{c.effort === "hard" && " · agotado"}</span>
+            </p>
+          ))}
+        </section>
+      )}
       {sessions.map(x => (
         <section key={x.id} className="ex-card">
           <button className="hist-head" aria-expanded={open === x.id}

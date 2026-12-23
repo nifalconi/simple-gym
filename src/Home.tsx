@@ -1,10 +1,13 @@
 import { Icon } from "./icons.tsx";
-import { ago, lastOf, suggest, type GymState, type Routine } from "./store.ts";
+import CardioCard from "./CardioCard.tsx";
+import { ago, lastOf, suggest, type Cardio, type GymState, type Routine } from "./store.ts";
 import type { SyncStatus } from "./useSync.ts";
 
 interface HomeProps {
   state: GymState;
   sync: SyncStatus;
+  onCardio: (c: Omit<Cardio, "id">) => void;
+  onUndoCardio: (id: string) => void;
   onStart: (r: Routine) => void;
   onResume: () => void;
   onEdit: (id: string) => void;
@@ -13,14 +16,14 @@ interface HomeProps {
   onSettings: () => void;
 }
 
-export default function Home({ state, sync, onStart, onResume, onEdit, onNew, onHistory, onSettings }: HomeProps) {
+export default function Home({ state, sync, onCardio, onUndoCardio, onStart, onResume, onEdit, onNew, onHistory, onSettings }: HomeProps) {
   const now = Date.now();
   const s = suggest(state, now);
   const last = state.sessions[0];
   const weekCount = state.sessions.filter(x => now - x.start < 7 * 86400000).length;
   const title = state.active ? state.active.routineName
-    : s.kind === "done" ? "Listo por hoy"
-    : s.kind === "rest" ? "Hoy descansás"
+    : s.kind === "done" ? "Pesas listas"
+    : s.kind === "rest" ? "Hoy sin pesas"
     : s.routine?.name ?? "Creá una rutina";
   const back = s.daysSince !== null && s.daysSince >= 14;
 
@@ -38,7 +41,7 @@ export default function Home({ state, sync, onStart, onResume, onEdit, onNew, on
         <span className="kicker">{state.active ? "Entrenamiento en curso" : "Hoy"}</span>
         <h1>{title}</h1>
         <p>
-          {last ? `Última vez: ${ago(last.start, now)}, ${last.routineName}. ` : "Todavía no hay entrenamientos. "}
+          {last ? `Últimas pesas: ${ago(last.start, now)}, ${last.routineName}. ` : "Todavía no hay entrenamientos de pesas. "}
           {last && `${weekCount} en los últimos 7 días.`}
         </p>
         {back && !state.active && <p>Volvés después de una pausa: los pesos parten más bajos.</p>}
@@ -51,7 +54,9 @@ export default function Home({ state, sync, onStart, onResume, onEdit, onNew, on
           )}
       </div>
 
-      <div className="settings-title">Rutinas</div>
+      <CardioCard state={state} onAdd={onCardio} onUndo={onUndoCardio} />
+
+      <div className="settings-title">Rutinas de pesas</div>
       <div className="routine-list">
         {state.routines.map(r => {
           const l = lastOf(state, r.id);

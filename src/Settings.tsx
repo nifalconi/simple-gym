@@ -32,20 +32,20 @@ export default function Settings(p: SettingsProps) {
       <div className="back-row"><button className="text-btn" onClick={p.onBack}><Icon.Back /> Inicio</button></div>
       <h1 className="screen-title">Ajustes</h1>
 
-      <div className="settings-title">Qué toca cada día</div>
+      <div className="settings-title">Pesas: qué toca cada día</div>
       <div className="settings-group">
         {WEEK.map(d => (
           <label key={d} className="setting-row">
             <span className="name">{DAYS[d]}</span>
             <select className="select" value={p.state.week[d]} onChange={e => p.onDay(d, e.target.value)}>
               <option value="auto">La que toque</option>
-              <option value="rest">Descanso</option>
+              <option value="rest">Sin pesas</option>
               {p.state.routines.map(r => <option key={r.id} value={r.id}>{r.name || "Sin nombre"}</option>)}
             </select>
           </label>
         ))}
       </div>
-      <p className="hint pad">«La que toque» elige la rutina que llevás más tiempo sin hacer.</p>
+      <p className="hint pad">«La que toque» elige la rutina que llevás más tiempo sin hacer. El cardio va todos los días.</p>
 
       <div className="settings-title">Sincronizar con tu bot</div>
       <div className="settings-group block">

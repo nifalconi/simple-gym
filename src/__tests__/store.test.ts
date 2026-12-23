@@ -51,6 +51,31 @@ describe("weights", () => {
   });
 });
 
+describe("daily cardio", () => {
+  const c = (day: string, min: number, effort: g.Effort = "ok"): g.Cardio => ({ id: day + min, at: at(day), kind: "Trote", min, effort });
+  const withC = (...cardio: g.Cardio[]): g.GymState => ({ ...g.seed(), cardio });
+  it("adds a minute a day, up to a cap", () => {
+    expect(g.cardioTarget(g.seed(), at(WED))).toBe(10);
+    expect(g.cardioTarget(withC(c("2026-12-22", 15)), at(WED))).toBe(16);
+    expect(g.cardioTarget(withC(c("2026-12-22", 45)), at(WED))).toBe(45);
+  });
+  it("eases off after exhaustion or a week away, and ignores today", () => {
+    expect(g.cardioTarget(withC(c("2026-12-22", 20, "hard")), at(WED))).toBe(16);
+    expect(g.cardioTarget(withC(c("2026-12-10", 20)), at(WED))).toBe(16);
+    expect(g.cardioTarget(withC(c(WED, 30), c("2026-12-22", 15)), at(WED))).toBe(16);
+  });
+  it("counts days in a row with today pending", () => {
+    expect(g.cardioStreak(withC(c("2026-12-22", 10), c("2026-12-21", 10), c("2026-12-19", 10)), at(WED))).toBe(2);
+  });
+  it("merges, and reads files from before cardio", () => {
+    const { cardio: _, ...old } = g.synced(g.seed());
+    expect(g.isSynced(old)).toBe(true);
+    const s = withC(c("2026-12-22", 15));
+    expect(g.merge(s, old as g.SyncedState).cardio).toHaveLength(1);
+    expect(g.merge(g.deleteCardio(s, s.cardio[0].id), g.synced(s)).cardio).toHaveLength(0);
+  });
+});
+
 describe("session", () => {
   it("carries a new weight to pending sets only", () => {
     let x = g.startSession(g.seed(), g.seed().routines[0], at(WED)).active!;
