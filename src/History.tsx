@@ -24,7 +24,7 @@ export default function History({ sessions, cardio, onBack, onDelete }: HistoryP
           {cardio.slice(0, 14).map(c => (
             <p key={c.id} className="hist-line cardio-line">
               <span>{new Date(c.at).toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" })} · {c.kind}</span>
-              <span className="count">{c.min} min{c.effort === "hard" && " · agotado"}</span>
+              <span className="count">{c.min} min{c.km ? ` · ${fmtKg(c.km)} km` : ""}{c.effort === "hard" && " · agotado"}</span>
             </p>
           ))}
         </section>

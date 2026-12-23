@@ -58,6 +58,7 @@ export default function App({ appConfig }: AppProps) {
       ?.setAttribute("content", theme === "dark" ? "#1F1E1A" : appConfig.themeColor);
   }, [theme, prefs.accent, appConfig.themeColor]);
 
+  const stretch = (p: store.Phase): void => setState(s => store.toggleStretch(s, p, Date.now()));
   const home = (): void => setView({ name: "home" });
   const changeSync = (c: SyncConfig | null): void => {
     if (c) save(SYNC_KEY, c);
@@ -67,7 +68,7 @@ export default function App({ appConfig }: AppProps) {
   const editing = view.name === "editor" ? state.routines.find(r => r.id === view.id) : undefined;
 
   if (view.name === "workout" && state.active) return (
-    <Workout state={state} session={state.active} soundOn={prefs.soundOn}
+    <Workout state={state} session={state.active} soundOn={prefs.soundOn} onStretch={stretch}
       onChange={active => setState(s => ({ ...s, active }))}
       onFinish={() => { setState(s => store.finishSession(s, Date.now())); home(); }}
       onDiscard={() => { setState(s => ({ ...s, active: null })); home(); }}
@@ -87,7 +88,7 @@ export default function App({ appConfig }: AppProps) {
       sync={status} syncConfig={cfg} onSyncConfig={changeSync} onSyncNow={syncNow} onBack={home} />
   );
   return (
-    <Home state={state} sync={status}
+    <Home state={state} sync={status} goalKm={prefs.goalKm} onStretch={stretch}
       onCardio={c => setState(s => store.addCardio(s, c))}
       onUndoCardio={id => setState(s => store.deleteCardio(s, id))}
       onStart={r => { setState(s => store.startSession(s, r, Date.now())); setView({ name: "workout" }); }}

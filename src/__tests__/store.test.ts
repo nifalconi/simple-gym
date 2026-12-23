@@ -67,8 +67,22 @@ describe("daily cardio", () => {
   it("counts days in a row with today pending", () => {
     expect(g.cardioStreak(withC(c("2026-12-22", 10), c("2026-12-21", 10), c("2026-12-19", 10)), at(WED))).toBe(2);
   });
+  it("the running goal ignores walks and exhausting runs", () => {
+    const run = (km: number, p: Partial<g.Cardio> = {}): g.Cardio => ({ ...c("2026-12-22", 20), id: String(km), km, ...p });
+    expect(g.bestRun(g.seed())).toBe(0);
+    expect(g.bestRun(withC(run(1.5), run(3, { effort: "hard" }), run(5, { kind: "Caminata" })))).toBe(1.5);
+  });
+  it("stretching can be marked, unmarked and marked again across syncs", () => {
+    const a = g.toggleStretch(g.seed(), "before", at(WED));
+    const b = g.merge(g.toggleStretch(a, "before", at(WED)), g.synced(a));
+    expect(g.stretchToday(b, "before", at(WED))).toBeUndefined();
+    const d = g.merge(g.toggleStretch(b, "before", at(WED)), g.synced(b));
+    expect(g.stretchToday(d, "before", at(WED))).toBeDefined();
+    expect(g.stretchToday(d, "after", at(WED))).toBeUndefined();
+    expect(g.stretchToday(d, "before", at("2026-12-24"))).toBeUndefined();
+  });
   it("merges, and reads files from before cardio", () => {
-    const { cardio: _, ...old } = g.synced(g.seed());
+    const { cardio: _c, stretches: _s, ...old } = g.synced(g.seed());
     expect(g.isSynced(old)).toBe(true);
     const s = withC(c("2026-12-22", 15));
     expect(g.merge(s, old as g.SyncedState).cardio).toHaveLength(1);

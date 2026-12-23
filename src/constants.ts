@@ -20,8 +20,9 @@ export interface Prefs {
   accent: AccentKey;
   themeMode: ThemeMode;
   soundOn: boolean;
+  goalKm: number; // 0 hides the running goal
 }
 
-export const DEFAULTS: Prefs = { accent: "blue", themeMode: "auto", soundOn: true };
+export const DEFAULTS: Prefs = { accent: "blue", themeMode: "auto", soundOn: true, goalKm: 3 };
 
 export const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];

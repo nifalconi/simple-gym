@@ -1,11 +1,13 @@
 import { Icon } from "./icons.tsx";
 import CardioCard from "./CardioCard.tsx";
-import { ago, lastOf, suggest, type Cardio, type GymState, type Routine } from "./store.ts";
+import { ago, lastOf, suggest, type Cardio, type GymState, type Phase, type Routine } from "./store.ts";
 import type { SyncStatus } from "./useSync.ts";
 
 interface HomeProps {
   state: GymState;
   sync: SyncStatus;
+  goalKm: number;
+  onStretch: (p: Phase) => void;
   onCardio: (c: Omit<Cardio, "id">) => void;
   onUndoCardio: (id: string) => void;
   onStart: (r: Routine) => void;
@@ -16,7 +18,7 @@ interface HomeProps {
   onSettings: () => void;
 }
 
-export default function Home({ state, sync, onCardio, onUndoCardio, onStart, onResume, onEdit, onNew, onHistory, onSettings }: HomeProps) {
+export default function Home({ state, sync, goalKm, onStretch, onCardio, onUndoCardio, onStart, onResume, onEdit, onNew, onHistory, onSettings }: HomeProps) {
   const now = Date.now();
   const s = suggest(state, now);
   const last = state.sessions[0];
@@ -54,7 +56,7 @@ export default function Home({ state, sync, onCardio, onUndoCardio, onStart, onR
           )}
       </div>
 
-      <CardioCard state={state} onAdd={onCardio} onUndo={onUndoCardio} />
+      <CardioCard state={state} onAdd={onCardio} onUndo={onUndoCardio} goalKm={goalKm} onStretch={onStretch} />
 
       <div className="settings-title">Rutinas de pesas</div>
       <div className="routine-list">

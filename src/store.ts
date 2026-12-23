@@ -51,7 +51,16 @@ export interface Cardio {
   at: number;
   kind: string;
   min: number;
+  km?: number;
   effort: Effort;
+}
+
+export type Phase = "before" | "after";
+
+export interface Stretch {
+  id: string;
+  at: number;
+  phase: Phase;
 }
 
 export type DayPlan = string; // "auto" | "rest" | routine id
@@ -64,6 +73,7 @@ export interface SyncedState {
   sessions: Session[]; // newest first
   deleted: string[];
   cardio: Cardio[]; // newest first
+  stretches: Stretch[];
 }
 
 export interface GymState extends SyncedState {
@@ -105,6 +115,7 @@ export const seed = (): GymState => ({
   sessions: [],
   deleted: [],
   cardio: [],
+  stretches: [],
   active: null,
 });
 
@@ -112,12 +123,13 @@ export function isSynced(v: unknown): v is SyncedState {
   const s = v as Partial<SyncedState> | null;
   return !!s && s.version === 1 && Array.isArray(s.routines) && Array.isArray(s.sessions)
     && Array.isArray(s.week) && s.week.length === 7 && Array.isArray(s.deleted)
-    && typeof s.planAt === "number" && (s.cardio === undefined || Array.isArray(s.cardio));
+    && typeof s.planAt === "number" && (s.cardio === undefined || Array.isArray(s.cardio))
+    && (s.stretches === undefined || Array.isArray(s.stretches));
 }
 
 export function loadState(): GymState {
   const raw = load<GymState | null>(KEY, null);
-  return isSynced(raw) ? { ...raw, cardio: raw.cardio ?? [], active: raw.active ?? null } : seed();
+  return isSynced(raw) ? { ...raw, cardio: raw.cardio ?? [], stretches: raw.stretches ?? [], active: raw.active ?? null } : seed();
 }
 
 export const saveState = (s: GymState): void => save(KEY, s);
@@ -263,6 +275,20 @@ export function cardioTarget(s: SyncedState, now: number): number {
   return min >= CARDIO_MAX ? min : min + 1;
 }
 
+/** Longest run that did not end in exhaustion. */
+export const bestRun = (s: SyncedState): number =>
+  Math.max(0, ...s.cardio.filter(c => c.kind === "Trote" && c.effort !== "hard").map(c => c.km ?? 0));
+
+export const stretchToday = (s: SyncedState, phase: Phase, now: number): Stretch | undefined =>
+  s.stretches.find(x => x.phase === phase && daysBetween(x.at, now) === 0);
+
+export function toggleStretch(s: GymState, phase: Phase, now: number): GymState {
+  const done = stretchToday(s, phase, now);
+  return done
+    ? { ...s, stretches: s.stretches.filter(x => x.id !== done.id), deleted: [...s.deleted, done.id] }
+    : { ...s, stretches: [{ id: uid(), at: now, phase }, ...s.stretches] };
+}
+
 /** Days in a row with cardio. Today still pending does not break it. */
 export function cardioStreak(s: SyncedState, now: number): number {
   const days = new Set(s.cardio.map(c => daysBetween(c.at, now)));
@@ -300,9 +326,9 @@ export function setDay(s: GymState, day: number, plan: DayPlan, now: number): Gy
 // ---- merge with the synced copy ----
 
 export function synced(s: SyncedState): SyncedState {
-  const { version, routines, week, planAt, sessions, deleted, cardio } = s;
-  // Files written before cardio existed don't have the field.
-  return { version, routines, week, planAt, sessions, deleted, cardio: cardio ?? [] };
+  const { version, routines, week, planAt, sessions, deleted, cardio, stretches } = s;
+  // Files from older versions lack the newer lists.
+  return { version, routines, week, planAt, sessions, deleted, cardio: cardio ?? [], stretches: stretches ?? [] };
 }
 
 export function merge(local: GymState, remote: SyncedState): GymState {
@@ -315,6 +341,7 @@ export function merge(local: GymState, remote: SyncedState): GymState {
     routines: plan.routines, week: plan.week, planAt: plan.planAt,
     sessions: union(remote.sessions, local.sessions).sort((a, b) => b.start - a.start),
     cardio: union(remote.cardio ?? [], local.cardio).sort((a, b) => b.at - a.at),
+    stretches: union(remote.stretches ?? [], local.stretches).sort((a, b) => b.at - a.at),
   };
 }
 

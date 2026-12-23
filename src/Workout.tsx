@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./icons.tsx";
 import NumInput from "./NumInput.tsx";
-import { ago, doneSets, editSet, fmtKg, fmtTime, lastLog, targetFor, type GymState, type Session } from "./store.ts";
+import StretchRow from "./StretchRow.tsx";
+import { ago, doneSets, editSet, fmtKg, fmtTime, lastLog, targetFor, type GymState, type Phase, type Session } from "./store.ts";
 import { chime } from "./lib/audio.ts";
 import { pulse } from "./lib/haptics.ts";
 import { useWakeLock } from "./lib/wakelock.ts";
@@ -10,6 +11,7 @@ interface WorkoutProps {
   state: GymState;
   session: Session;
   soundOn: boolean;
+  onStretch: (p: Phase) => void;
   onChange: (s: Session) => void;
   onFinish: () => void;
   onDiscard: () => void;
@@ -18,7 +20,7 @@ interface WorkoutProps {
 
 const WHY = { first: "primera vez", up: "subís de peso", same: "mismo peso", back: "más suave por la pausa" };
 
-export default function Workout({ state, session, soundOn, onChange, onFinish, onDiscard, onBack }: WorkoutProps) {
+export default function Workout({ state, session, soundOn, onStretch, onChange, onFinish, onDiscard, onBack }: WorkoutProps) {
   const [restEnd, setRestEnd] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [sure, setSure] = useState(false);
@@ -60,6 +62,7 @@ export default function Workout({ state, session, soundOn, onChange, onFinish, o
         <span className="count">{done}/{total} series</span>
       </div>
       <h1 className="screen-title">{session.routineName}</h1>
+      <StretchRow state={state} phase="before" onToggle={onStretch} />
 
       {session.exercises.map((e, i) => {
         const prev = lastLog(state, e.exerciseId);
@@ -88,6 +91,7 @@ export default function Workout({ state, session, soundOn, onChange, onFinish, o
         );
       })}
 
+      <StretchRow state={state} phase="after" onToggle={onStretch} />
       <button className="danger-btn" onClick={() => (sure ? onDiscard() : setSure(true))}>
         {sure ? "Tocá de nuevo para descartar" : "Descartar entrenamiento"}
       </button>

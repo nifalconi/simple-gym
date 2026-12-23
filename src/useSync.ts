@@ -46,12 +46,12 @@ export function useSync(
     return () => window.removeEventListener("online", go);
   }, [cfg, run]);
 
-  const { routines, week, sessions, deleted, cardio } = state;
+  const { routines, week, sessions, deleted, cardio, stretches } = state;
   useEffect(() => {
     if (!cfg || JSON.stringify(synced(latest.current)) === lastSynced.current) return;
     const t = setTimeout(() => void run(), 1500);
     return () => clearTimeout(t);
-  }, [routines, week, sessions, deleted, cardio, cfg, run]);
+  }, [routines, week, sessions, deleted, cardio, stretches, cfg, run]);
 
   return { status, syncNow: () => void run() };
 }

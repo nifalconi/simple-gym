@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NumInput from "./NumInput.tsx";
 import { usePwaInstall } from "./usePwaInstall.ts";
 import { Icon } from "./icons.tsx";
 import { ACCENTS, DAYS, type AccentKey, type Prefs, type ThemeMode } from "./constants.ts";
@@ -46,6 +47,13 @@ export default function Settings(p: SettingsProps) {
         ))}
       </div>
       <p className="hint pad">«La que toque» elige la rutina que llevás más tiempo sin hacer. El cardio va todos los días.</p>
+
+      <div className="settings-title">Meta de cardio</div>
+      <div className="settings-group">
+        <div className="setting-row"><span className="name">Km corriendo sin agotarte</span>
+          <div className="short"><NumInput decimal value={p.prefs.goalKm} label="Meta en kilómetros" onChange={n => p.update("goalKm", n)} /></div>
+        </div>
+      </div>
 
       <div className="settings-title">Sincronizar con tu bot</div>
       <div className="settings-group block">

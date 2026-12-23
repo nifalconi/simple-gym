@@ -590,6 +590,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .pill { min-height: 44px; padding: 0 18px; border: none; border-radius: 99px; background: var(--accent-deep); color: white; font-size: 14px; cursor: pointer; }
 .pill:disabled { background: var(--border-strong); cursor: not-allowed; }
 .cardio .select { flex: 1; max-width: none; color: var(--ink); }
+.select.wide { width: 100%; margin-top: 10px; }
+.short { width: 84px; }
+.goal { margin-top: 10px; font-size: 14px; }
+.goal progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: var(--accent-deep); }
+.stretch { align-items: flex-start; }
+.stretch details { flex: 1; }
+.stretch summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--ink); }
+.stretch ul { margin: 0 0 8px; padding-left: 18px; line-height: 1.6; }
 .cardio .ask { margin: 12px 0 8px; }
 .cardio .btns { margin-top: 8px; }
 .pill.quiet { background: var(--surface-2); color: var(--ink); }
