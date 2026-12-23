@@ -13,7 +13,6 @@ export interface AppConfig {
   display: "standalone" | "fullscreen" | "minimal-ui" | "browser";
   orientation: "portrait" | "portrait" | "landscape";
   lang: string;
-  defaultRepo: string; // suggested sync repo; the token is never in the code
 }
 
 export const appConfig: AppConfig = {
@@ -30,5 +29,4 @@ export const appConfig: AppConfig = {
   display: "standalone",
   orientation: "portrait",
   lang: "es",
-  defaultRepo: "nifalconi/gym-data",
 };

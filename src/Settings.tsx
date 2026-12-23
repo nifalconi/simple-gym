@@ -2,7 +2,6 @@ import { useState } from "react";
 import { usePwaInstall } from "./usePwaInstall.ts";
 import { Icon } from "./icons.tsx";
 import { ACCENTS, DAYS, type AccentKey, type Prefs, type ThemeMode } from "./constants.ts";
-import { appConfig } from "./app.config.ts";
 import { validRepo, type SyncConfig } from "./lib/sync.ts";
 import type { GymState } from "./store.ts";
 import type { SyncStatus } from "./useSync.ts";
@@ -24,7 +23,7 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export default function Settings(p: SettingsProps) {
   const pwa = usePwaInstall();
-  const [repo, setRepo] = useState(p.syncConfig?.repo ?? appConfig.defaultRepo);
+  const [repo, setRepo] = useState(p.syncConfig?.repo ?? "");
   const [token, setToken] = useState("");
   const ready = validRepo(repo.trim()) && token.trim().length > 0;
 
@@ -62,10 +61,14 @@ export default function Settings(p: SettingsProps) {
         ) : (
           <form onSubmit={e => { e.preventDefault(); if (ready) { p.onSyncConfig({ repo: repo.trim(), token: token.trim() }); setToken(""); } }}>
             <label className="field">Repo privado
-              <input value={repo} autoCapitalize="none" autoCorrect="off" onChange={e => setRepo(e.target.value)} /></label>
+              <input value={repo} placeholder="usuario/gym-data" autoCapitalize="none" autoCorrect="off" onChange={e => setRepo(e.target.value)} /></label>
             <label className="field">Token de GitHub
               <input type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} /></label>
-            <p className="hint">Se guarda solo en este teléfono. Usá un token que sirva únicamente para ese repo.</p>
+            <ol className="hint steps">
+              <li><a href="https://github.com/new?name=gym-data&visibility=private" target="_blank" rel="noreferrer">Creá un repo privado</a> en tu cuenta de GitHub.</li>
+              <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Creá un token</a>: en «Only select repositories» elegí ese repo, y en permisos, «Contents: Read and write».</li>
+              <li>Pegalo acá. Se guarda solo en este teléfono.</li>
+            </ol>
             <button className="pill" type="submit" disabled={!ready}>Conectar</button>
           </form>
         )}
